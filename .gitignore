@@ -1,0 +1,15 @@
+build/
+.pio/
+.vscode/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+.DS_Store
+*.swp
+*.swo
+*~
+.env
+.env.local
+secrets.h
