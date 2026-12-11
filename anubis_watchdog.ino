@@ -1,6 +1,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <HTTPClient.h>
+#include <ArduinoOTA.h>
 
 #include "secrets.h"
 
@@ -318,6 +319,17 @@ void setup() {
 
 void loop() {
   if (WiFi.status() == WL_CONNECTED) {
+    static bool ota_ready = false;
+    if (!ota_ready) {
+      ArduinoOTA.setHostname("anubis-watchdog");
+      ArduinoOTA.setPassword(OTA_PASSWORD);
+      ArduinoOTA.onStart([]() { log_event("OTA update started"); relay_off(); });
+      ArduinoOTA.onEnd([]() { log_event("OTA update finished"); });
+      ArduinoOTA.onError([](ota_error_t e) { log_event("OTA error"); });
+      ArduinoOTA.begin();
+      ota_ready = true;
+    }
+    ArduinoOTA.handle();
     server.handleClient();
     update_state();
   } else {
